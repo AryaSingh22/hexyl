@@ -1,3 +1,10 @@
+# Unreleased
+
+## Bugfixes
+
+- Fix empty input tables with non-default panel layouts, see #288 (@AryaSingh22)
+
+
 # v0.17.0
 
 ## Features

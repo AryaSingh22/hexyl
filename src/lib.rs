@@ -807,21 +807,22 @@ impl<'a, Writer: Write> Printer<'a, Writer> {
         // special ending
 
         if is_empty {
-            self.base_digits = 2;
             self.print_header()?;
+            let sep = self.border_style.outer_sep();
+            let panel_width = self.panel_sz();
+
+            write!(self.writer, "{sep}")?;
             if self.show_position_panel {
-                write!(self.writer, "{0:9}", "│")?;
+                write!(self.writer, "{sep:>9}")?;
             }
-            write!(
-                self.writer,
-                "{0:2}{1:2$}{0}{0:>3$}",
-                "│",
-                "No content",
-                self.panel_sz() - 1,
-                self.panel_sz() + 1,
-            )?;
+            for panel in 0..self.panels {
+                let label = if panel == 0 { " No content" } else { "" };
+                write!(self.writer, "{label:panel_width$}{sep}")?;
+            }
             if self.show_char_panel {
-                write!(self.writer, "{0:>9}{0:>9}", "│")?;
+                for _ in 0..self.panels {
+                    write!(self.writer, "{sep:>9}")?;
+                }
             }
             writeln!(self.writer)?;
         } else if let Some(n) = leftover {

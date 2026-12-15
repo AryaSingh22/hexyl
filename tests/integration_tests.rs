@@ -75,6 +75,41 @@ mod basic {
              └────────┴─────────────────────────┴─────────────────────────┴────────┴────────┘\n",
         );
     }
+
+    #[test]
+    fn empty_content_matches_panel_layout() {
+        for args in [
+            &["--base=binary"][..],
+            &[
+                "--panels=3",
+                "--no-position",
+                "--no-characters",
+                "--border=ascii",
+            ][..],
+        ] {
+            let result = hexyl()
+                .arg("empty")
+                .arg("--color=never")
+                .args(args)
+                .assert()
+                .success();
+            let output = std::str::from_utf8(&result.get_output().stdout).unwrap();
+            let [header, body, footer]: [&str; 3] =
+                output.lines().collect::<Vec<_>>().try_into().unwrap();
+            assert!(body.contains("No content"));
+            let columns = |line: &str| -> Vec<usize> {
+                line.chars()
+                    .enumerate()
+                    .filter_map(|(idx, ch)| {
+                        matches!(ch, '┌' | '┬' | '┐' | '│' | '└' | '┴' | '┘' | '+' | '|')
+                            .then_some(idx)
+                    })
+                    .collect()
+            };
+            assert_eq!(columns(header), columns(body), "for {args:?}:\n{output}");
+            assert_eq!(columns(header), columns(footer));
+        }
+    }
 }
 
 mod length {
